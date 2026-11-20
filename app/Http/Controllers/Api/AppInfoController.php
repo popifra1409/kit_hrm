@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\SystemSetting;
 use App\Support\PublicFileUrl;
+use App\Support\UploadCeiling;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -13,8 +14,9 @@ use Illuminate\Support\Facades\Storage;
 class AppInfoController extends Controller
 {
     /**
-     * Informations publiques de l'application (logo, nom de la structure).
-     * Accessible sans authentification — utilisé sur les écrans de connexion/activation.
+     * Informations publiques de l'application (logo, nom de la structure, plafonds d'envoi).
+     * Accessible sans authentification — utilisé sur les écrans de connexion/activation, et lu
+     * par le recensement avant qu'il ne promette une taille de pièce à l'employé.
      *
      * @unauthenticated
      *
@@ -22,7 +24,8 @@ class AppInfoController extends Controller
      *   "hospital_name": "Hôpital Général de Yaoundé",
      *   "hospital_short_name": "HGY",
      *   "logo_url": "/storage/hospital/logo.png",
-     *   "favicon_url": "/storage/hospital/favicon.png"
+     *   "favicon_url": "/storage/hospital/favicon.png",
+     *   "uploads": {"per_file_bytes": 2097152, "total_bytes": 7340032, "max_files": 20}
      * }
      */
     public function show()
@@ -34,6 +37,7 @@ class AppInfoController extends Controller
             'hospital_short_name' => SystemSetting::get('hospital_short_name', SystemSetting::get('hospital_acronym', 'HGY')),
             'logo_url' => $logoUrl,
             'favicon_url' => $this->publicUrl(SystemSetting::get('hospital_favicon')) ?? $logoUrl,
+            'uploads' => UploadCeiling::payload(),
         ]);
     }
 
