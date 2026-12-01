@@ -15,6 +15,11 @@ class CnpsPreRegistrationPolicy
         return $user->can('edit_employees');
     }
 
+    public function viewTrashed(User $user): bool
+    {
+        return $user->can('edit_employees');
+    }
+
     /**
      * Voir un élément spécifique
      */

@@ -15,6 +15,11 @@ class SectorPolicy
         return $user->can('view_services');
     }
 
+    public function viewTrashed(User $user): bool
+    {
+        return $user->can('view_services');
+    }
+
     /**
      * Voir un élément spécifique
      */

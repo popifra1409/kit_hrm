@@ -12,6 +12,11 @@ class JobTitlePolicy
         return $user->can('view_job_titles');
     }
 
+    public function viewTrashed(User $user): bool
+    {
+        return $user->can('view_job_titles');
+    }
+
     public function view(User $user, JobTitle $jobTitle): bool
     {
         return $user->can('view_job_titles');

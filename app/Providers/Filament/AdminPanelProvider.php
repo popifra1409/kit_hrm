@@ -127,6 +127,15 @@ class AdminPanelProvider extends PanelProvider
                     ->sort(5),
             ])
             ->renderHook(
+                PanelsRenderHook::SIDEBAR_NAV_START,
+                // ~70 entrées réparties en 11 groupes, dont 6 repliés : sans filtre, trouver
+                // « Quote-parts » veut dire ouvrir les groupes un à un. La liste vient du menu
+                // lui-même, donc des droits de celui qui regarde.
+                fn (): \Illuminate\Contracts\View\View => view('filament.sidebar.link-search', [
+                    'links' => \App\Support\PanelNavigationIndex::links(),
+                ])
+            )
+            ->renderHook(
                 PanelsRenderHook::GLOBAL_SEARCH_BEFORE,
                 fn(): HtmlString => new HtmlString('
         <div class="flex items-center gap-2 me-4">

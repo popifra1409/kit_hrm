@@ -12,6 +12,11 @@ class QualificationPolicy
         return $user->can('view_qualifications');
     }
 
+    public function viewTrashed(User $user): bool
+    {
+        return $user->can('view_qualifications');
+    }
+
     public function view(User $user, Qualification $qualification): bool
     {
         return $user->can('view_qualifications');

@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\DocumentResource\Pages;
+use App\Filament\Traits\HasTrashActions;
 use App\Models\Document;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -14,6 +15,8 @@ use Filament\Tables\Enums\ActionsPosition;
 
 class DocumentResource extends Resource
 {
+    use HasTrashActions;
+
     protected static ?string $model = Document::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-document-text';
@@ -309,6 +312,7 @@ class DocumentResource extends Resource
                         'published' => 'Publié',
                         'archived' => 'Archivé',
                     ]),
+                ...static::trashFilter(),
             ])
             ->actions([
                 Tables\Actions\ActionGroup::make([
@@ -323,7 +327,8 @@ class DocumentResource extends Resource
 
                     Tables\Actions\ViewAction::make()->label('Voir'),
                     Tables\Actions\EditAction::make()->label('Modifier'),
-                    Tables\Actions\DeleteAction::make()->label('Supprimer')
+                    Tables\Actions\DeleteAction::make()->label('Supprimer'),
+                    ...static::trashActions(),
                 ]),
             ], position: ActionsPosition::BeforeColumns)
             ->bulkActions([

@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\TradeBodyResource\Pages;
+use App\Filament\Traits\HasTrashActions;
 use App\Models\TradeBody;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -13,6 +14,8 @@ use Filament\Tables\Enums\ActionsPosition;
 
 class TradeBodyResource extends Resource
 {
+    use HasTrashActions;
+
     protected static ?string $model = TradeBody::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-briefcase';
@@ -115,12 +118,14 @@ class TradeBodyResource extends Resource
 
                 Tables\Filters\TernaryFilter::make('is_active')
                     ->label('Actif'),
+                ...static::trashFilter(),
             ])
             ->actions([
                 Tables\Actions\ActionGroup::make([
                     Tables\Actions\ViewAction::make()->label('Voir'),
                     Tables\Actions\EditAction::make()->label('Modifier'),
                     Tables\Actions\DeleteAction::make()->label('Supprimer'),
+                    ...static::trashActions(),
                 ])
                     ->button()
                     ->label('Actions')

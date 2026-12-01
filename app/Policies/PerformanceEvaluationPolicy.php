@@ -15,6 +15,11 @@ class PerformanceEvaluationPolicy
         return $user->can('view_evaluations');
     }
 
+    public function viewTrashed(User $user): bool
+    {
+        return $user->can('view_evaluations');
+    }
+
     /**
      * Voir une évaluation spécifique
      */

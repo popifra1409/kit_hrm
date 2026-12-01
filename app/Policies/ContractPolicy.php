@@ -32,6 +32,21 @@ class ContractPolicy
         return $user->can('delete_contracts');
     }
 
+    public function restore(User $user, Contract $contract): bool
+    {
+        return $user->can('edit_contracts');
+    }
+
+    public function forceDelete(User $user, Contract $contract): bool
+    {
+        return $user->hasRole('super_admin') && $user->can('delete_contracts');
+    }
+
+    public function viewTrashed(User $user): bool
+    {
+        return $user->can('view_contracts');
+    }
+
     public function renew(User $user, Contract $contract): bool
     {
         return $user->can('renew_contracts');

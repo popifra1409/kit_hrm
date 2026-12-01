@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\EmployeeResource\Pages;
 use App\Filament\Resources\EmployeeResource\RelationManagers;
+use App\Filament\Traits\HasTrashActions;
 use App\Models\Employee;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -19,6 +20,8 @@ use App\Support\OrganizationalAssignment;
 
 class EmployeeResource extends Resource
 {
+    use HasTrashActions;
+
     use HasAuthorization;
 
     protected static ?string $model = Employee::class;
@@ -274,8 +277,7 @@ class EmployeeResource extends Resource
                     ])
                     ->multiple(),
 
-                Tables\Filters\TrashedFilter::make()
-                    ->label('Archivés'),
+                ...static::trashFilter(),
             ])
             ->actions([
                 Tables\Actions\ActionGroup::make([
@@ -434,6 +436,7 @@ class EmployeeResource extends Resource
                     Tables\Actions\DeleteAction::make()
                         ->label('Supprimer')
                         ->visible(fn($record) => static::checkCan('delete', $record)), // ✅ Correction
+                    ...static::trashActions(),
                 ])
                     ->button()
                     ->label('Actions')

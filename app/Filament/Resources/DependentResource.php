@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\DependentResource\Pages;
+use App\Filament\Traits\HasTrashActions;
 use App\Models\Dependent;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -14,6 +15,8 @@ use Filament\Tables\Enums\ActionsPosition;
 
 class DependentResource extends Resource
 {
+    use HasTrashActions;
+
     protected static ?string $model = Dependent::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-user-circle';
@@ -428,6 +431,7 @@ class DependentResource extends Resource
 
                 Tables\Filters\TernaryFilter::make('is_alive')
                     ->label('En Vie'),
+                ...static::trashFilter(),
             ])
             ->actions([
                 Tables\Actions\ActionGroup::make([
@@ -464,6 +468,7 @@ class DependentResource extends Resource
                         }),
 
                     Tables\Actions\DeleteAction::make()->label('Supprimer'),
+                    ...static::trashActions(),
                 ])
                     ->button()
                     ->label('Actions')

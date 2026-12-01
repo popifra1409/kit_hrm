@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\AbsenceResource\Pages;
+use App\Filament\Traits\HasTrashActions;
 use App\Models\Absence;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -13,6 +14,8 @@ use Filament\Tables\Enums\ActionsPosition;
 
 class AbsenceResource extends Resource
 {
+    use HasTrashActions;
+
     protected static ?string $model = Absence::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-clock';
@@ -280,6 +283,7 @@ class AbsenceResource extends Resource
                     ->placeholder('Toutes')
                     ->trueLabel('Payées')
                     ->falseLabel('Non payées'),
+                ...static::trashFilter(),
             ])
             ->actions([
                 Tables\Actions\ActionGroup::make([
@@ -319,7 +323,8 @@ class AbsenceResource extends Resource
 
                     Tables\Actions\ViewAction::make()->label('Voir'),
                     Tables\Actions\EditAction::make()->label('Modifier'),
-                    Tables\Actions\DeleteAction::make()->label('Supprimer')
+                    Tables\Actions\DeleteAction::make()->label('Supprimer'),
+                    ...static::trashActions(),
                 ]),
             ], position: ActionsPosition::BeforeColumns)
             ->bulkActions([

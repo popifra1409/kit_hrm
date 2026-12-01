@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\ContractResource\Pages;
+use App\Filament\Traits\HasTrashActions;
 use App\Models\Contract;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -15,6 +16,8 @@ use Filament\Tables\Enums\ActionsPosition;
 
 class ContractResource extends Resource
 {
+    use HasTrashActions;
+
     use HasAuthorization;
     protected static ?string $model = Contract::class;
 
@@ -386,6 +389,7 @@ class ContractResource extends Resource
                 Tables\Filters\Filter::make('expiring_soon')
                     ->label('Expirant Bientôt')
                     ->query(fn($query) => $query->expiringSoon(30)),
+                ...static::trashFilter(),
             ])
             ->actions([
                 Tables\Actions\ActionGroup::make([
@@ -485,6 +489,7 @@ class ContractResource extends Resource
                         }),
 
                     Tables\Actions\DeleteAction::make()->visible(fn($record) => static::can('delete', $record)),
+                    ...static::trashActions(),
                 ]),
             ], position: ActionsPosition::BeforeColumns)
             ->bulkActions([

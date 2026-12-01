@@ -12,6 +12,11 @@ class TradeBodyPolicy
         return $user->can('view_trade_bodies');
     }
 
+    public function viewTrashed(User $user): bool
+    {
+        return $user->can('view_trade_bodies');
+    }
+
     public function view(User $user, TradeBody $tradeBody): bool
     {
         return $user->can('view_trade_bodies');

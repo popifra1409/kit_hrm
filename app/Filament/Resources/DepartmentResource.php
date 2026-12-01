@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\DepartmentResource\Pages;
+use App\Filament\Traits\HasTrashActions;
 use App\Models\Department;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -13,6 +14,8 @@ use Filament\Tables\Enums\ActionsPosition;
 
 class DepartmentResource extends Resource
 {
+    use HasTrashActions;
+
     protected static ?string $model = Department::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-building-library';
@@ -240,12 +243,14 @@ class DepartmentResource extends Resource
                 Tables\Filters\Filter::make('has_head')
                     ->label('Avec Chef de Département')
                     ->query(fn($query) => $query->whereNotNull('department_head_id')),
+                ...static::trashFilter(),
             ])
             ->actions([
                 Tables\Actions\ActionGroup::make([
                     Tables\Actions\ViewAction::make()->label('Voir'),
                     Tables\Actions\EditAction::make()->label('Modifier'),
                     Tables\Actions\DeleteAction::make()->label('Supprimer'),
+                    ...static::trashActions(),
                 ])
                     ->button()
                     ->label('Actions')

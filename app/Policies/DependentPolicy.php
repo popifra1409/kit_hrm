@@ -32,6 +32,21 @@ class DependentPolicy
         return $user->can('delete_dependents');
     }
 
+    public function restore(User $user, Dependent $dependent): bool
+    {
+        return $user->can('edit_dependents');
+    }
+
+    public function forceDelete(User $user, Dependent $dependent): bool
+    {
+        return $user->hasRole('super_admin') && $user->can('delete_dependents');
+    }
+
+    public function viewTrashed(User $user): bool
+    {
+        return $user->can('view_dependents');
+    }
+
     public function issueCard(User $user, Dependent $dependent): bool
     {
         return $user->can('issue_health_cards');

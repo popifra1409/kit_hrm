@@ -32,6 +32,21 @@ class DocumentPolicy
         return $user->can('delete_documents');
     }
 
+    public function restore(User $user, Document $document): bool
+    {
+        return $user->can('edit_documents');
+    }
+
+    public function forceDelete(User $user, Document $document): bool
+    {
+        return $user->hasRole('super_admin') && $user->can('delete_documents');
+    }
+
+    public function viewTrashed(User $user): bool
+    {
+        return $user->can('view_documents');
+    }
+
     public function download(User $user, Document $document): bool
     {
         return $user->can('download_documents');

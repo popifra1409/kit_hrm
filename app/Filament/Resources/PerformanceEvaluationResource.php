@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\PerformanceEvaluationResource\Pages;
+use App\Filament\Traits\HasTrashActions;
 use App\Models\PerformanceEvaluation;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -13,6 +14,8 @@ use Filament\Tables\Enums\ActionsPosition;
 
 class PerformanceEvaluationResource extends Resource
 {
+    use HasTrashActions;
+
     protected static ?string $model = PerformanceEvaluation::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-star';
@@ -374,6 +377,7 @@ class PerformanceEvaluationResource extends Resource
                         'semi_annual' => 'Semestrielle',
                         'annual' => 'Annuelle',
                     ]),
+                ...static::trashFilter(),
             ])
             ->actions([
                 Tables\Actions\ActionGroup::make([
@@ -409,7 +413,8 @@ class PerformanceEvaluationResource extends Resource
 
                     Tables\Actions\ViewAction::make()->label('Voir'),
                     Tables\Actions\EditAction::make()->label('Modifier'),
-                    Tables\Actions\DeleteAction::make()->label('Supprimer')
+                    Tables\Actions\DeleteAction::make()->label('Supprimer'),
+                    ...static::trashActions(),
                 ]),
             ], position: ActionsPosition::BeforeColumns)
             ->bulkActions([

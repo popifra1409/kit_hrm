@@ -15,6 +15,11 @@ class EmployeeCardPolicy
         return $user->can('view_employee_cards');
     }
 
+    public function viewTrashed(User $user): bool
+    {
+        return $user->can('view_employee_cards');
+    }
+
     /**
      * Voir un élément spécifique
      */

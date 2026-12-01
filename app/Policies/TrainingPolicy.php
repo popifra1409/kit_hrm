@@ -32,6 +32,21 @@ class TrainingPolicy
         return $user->can('delete_trainings');
     }
 
+    public function restore(User $user, Training $training): bool
+    {
+        return $user->can('edit_trainings');
+    }
+
+    public function forceDelete(User $user, Training $training): bool
+    {
+        return $user->hasRole('super_admin') && $user->can('delete_trainings');
+    }
+
+    public function viewTrashed(User $user): bool
+    {
+        return $user->can('view_trainings');
+    }
+
     public function manageParticipants(User $user, Training $training): bool
     {
         return $user->can('manage_training_participants');

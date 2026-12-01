@@ -15,6 +15,11 @@ class ReplacementPolicy
         return $user->can('view_absences');
     }
 
+    public function viewTrashed(User $user): bool
+    {
+        return $user->can('view_absences');
+    }
+
     /**
      * Voir un élément spécifique
      */

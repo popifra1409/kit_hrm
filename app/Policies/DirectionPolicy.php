@@ -15,6 +15,11 @@ class DirectionPolicy
         return $user->can('view_departments');
     }
 
+    public function viewTrashed(User $user): bool
+    {
+        return $user->can('view_departments');
+    }
+
     /**
      * Voir un élément spécifique
      */
