@@ -10,6 +10,7 @@ use App\Models\Dependent;
 use App\Models\SalaryGrid;
 use App\Support\CameroonCivilServiceGrid;
 use App\Support\OrganizationalAssignment;
+use App\Support\UploadCeiling;
 use App\Services\ActivityLogger;
 use App\Support\PublicFileUrl;
 use Illuminate\Http\Request;
@@ -33,12 +34,17 @@ class CensusController extends Controller
     private const PHOTO_EXTENSIONS = ['jpg', 'jpeg', 'png'];
 
     /**
-     * 2 Mio, la règle « max:2048 » des trois champs validés — et d'abord la mesure du
-     * serveur : `upload_max_filesize = 2M`. Une règle plus haute serait une promesse
-     * que la machine ne peut pas tenir, puisqu'un fichier au-delà de cette valeur est
-     * retiré du corps avant d'atteindre le validateur (voir `uploadLimit()`).
+     * 2 Mio par pièce, tant que la machine tient ce chiffre-là. Ce n'est plus une constante
+     * posée ici : `UploadCeiling::perFileBytes()` prend le plus sévère du `upload_max_filesize`
+     * du serveur et de la garantie inscrite dans `config/census.php`, et c'est exactement ce que
+     * `/app-info` publie. Écrire 2048 à la main serait la façon de voir la règle refuser une
+     * pièce que l'écran annonce bonne — ou promettre ce que le serveur ne lit pas.
      */
-    private const MAX_DOCUMENT_BYTES = 2 * 1024 * 1024;
+    private static function maxDocumentBytes(): int
+    {
+        return UploadCeiling::perFileBytes();
+    }
+
     /**
      * État actuel du recensement pour l'employé connecté.
      */
@@ -311,17 +317,17 @@ class CensusController extends Controller
 
             // Une seule valeur fait la promesse et le contrôle : « max » s'exprime en Ko,
             // tout le reste (conseil affiché, refus de documentRefusal) vient de
-            // MAX_DOCUMENT_BYTES. Écrire 2048 à la main ici est la façon de voir diverger
+            // maxDocumentBytes(). Écrire 2048 à la main ici est la façon de voir diverger
             // ce que l'écran annonce et ce que le serveur refuse.
-            'photo' => ['nullable', 'image', 'max:' . intdiv(self::MAX_DOCUMENT_BYTES, 1024)],
+            'photo' => ['nullable', 'image', 'max:' . intdiv(self::maxDocumentBytes(), 1024)],
 
             // Contrat de travail : numéro laissé libre (les RH le corrigent à la revue)
             // et pièce jointe. Le document de la prise de service accompagne la date
             // déjà déclarée dans « personal ».
             'contract' => ['nullable', 'array'],
             'contract.contract_number' => ['nullable', 'string', 'max:255'],
-            'contract_document' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:' . intdiv(self::MAX_DOCUMENT_BYTES, 1024)],
-            'service_start_document' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:' . intdiv(self::MAX_DOCUMENT_BYTES, 1024)],
+            'contract_document' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:' . intdiv(self::maxDocumentBytes(), 1024)],
+            'service_start_document' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:' . intdiv(self::maxDocumentBytes(), 1024)],
 
             // Affectation organisationnelle : appliquée réellement à la validation finale
             // (voir CensusValidationService). Validée par identifiant/valeur fermée, puis
@@ -767,20 +773,29 @@ class CensusController extends Controller
         return $title !== '' ? "« {$title} »" : '« intitulé non renseigné »';
     }
 
-    /** Taille qu'une pièce ne doit pas dépasser, telle que le serveur la accepte vraiment. */
+    /**
+     * La taille qu'on annonce à l'employé pour une pièce : la même que celle que la règle
+     * `max:` applique, jamais celle du `php.ini`. Sur un serveur réglé à 2 Go, écrire
+     * « dépasse la taille maximale acceptée (2 Go) » à propos d'un fichier de 3 Mo refuserait
+     * une pièce en la désignant comme bonne.
+     */
     private function uploadLimit(): string
     {
-        return $this->humanBytes(UploadedFile::getMaxFilesize());
+        return $this->humanBytes(self::maxDocumentBytes());
     }
 
-    /** Taille totale maximale d'un envoi, réglée par post_max_size. */
+    /**
+     * Le corps total qu'un envoi peut faire, tel que `/app-info` le publie : le plus sévère de
+     * `post_max_size` et du plafond que l'exploitant garantit dans `config/census.php`. Le `php.ini`
+     * seul ment dès que nginx coupe avant lui — et c'est exactement le cas que ce message traverse.
+     */
     private function postLimit(): string
     {
-        $raw = trim((string) ini_get('post_max_size'));
-        $unit = strtolower(substr($raw, -1));
-        $factor = ['g' => 1073741824, 'm' => 1048576, 'k' => 1024][$unit] ?? 1;
+        $total = UploadCeiling::totalBytes();
 
-        return $this->humanBytes(((float) $raw) * $factor);
+        return $total !== null
+            ? $this->humanBytes($total)
+            : trim((string) ini_get('post_max_size'));
     }
 
     private function humanBytes(int|float $bytes): string
@@ -938,11 +953,11 @@ class CensusController extends Controller
             ], 422);
         }
 
-        if ($file->getSize() > self::MAX_DOCUMENT_BYTES) {
+        if ($file->getSize() > self::maxDocumentBytes()) {
             return response()->json([
                 'message' => "Le fichier « {$file->getClientOriginalName()} » {$for} pèse "
                     . "{$this->humanBytes((int) $file->getSize())} : la limite est "
-                    . "{$this->humanBytes(self::MAX_DOCUMENT_BYTES)}. Reprends le scan en qualité réduite, "
+                    . "{$this->humanBytes(self::maxDocumentBytes())}. Reprends le scan en qualité réduite, "
                     . 'en noir et blanc, ou envoie une page à la fois.',
             ], 422);
         }
@@ -967,6 +982,6 @@ class CensusController extends Controller
     /** Le rappel de ce qui est accepté, tel qu'affiché sous chaque champ de pièce jointe. */
     private function documentAdvice(): string
     {
-        return $this->formatsLabel(self::DOCUMENT_EXTENSIONS) . ', ' . $this->humanBytes(self::MAX_DOCUMENT_BYTES) . ' maximum';
+        return $this->formatsLabel(self::DOCUMENT_EXTENSIONS) . ', ' . $this->humanBytes(self::maxDocumentBytes()) . ' maximum';
     }
 }

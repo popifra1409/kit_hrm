@@ -25,7 +25,7 @@ class AppInfoController extends Controller
      *   "hospital_short_name": "HGY",
      *   "logo_url": "/storage/hospital/logo.png",
      *   "favicon_url": "/storage/hospital/favicon.png",
-     *   "uploads": {"per_file_bytes": 2097152, "total_bytes": 7340032, "max_files": 20}
+     *   "uploads": {"per_file_bytes": 2097152, "total_bytes": 19922944, "max_files": 20, "guaranteed": true}
      * }
      */
     public function show()
